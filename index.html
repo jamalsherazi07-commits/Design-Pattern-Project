@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Management System — GoF Design Patterns Architecture</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --slate-900: #1e293b;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --bg: #f8fafc;
+      --white: #ffffff;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --purple: #6d28d9;
+      --purple-soft: #faf5ff;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--slate-700);
+      line-height: 1.55;
+    }
+    code, pre {
+      font-family: "Cascadia Code", "Consolas", "Fira Code", monospace;
+    }
+
+    /* Sticky Top Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--blue);
+      color: var(--white);
+    }
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .brand-badge {
+      background: var(--blue);
+      color: var(--white);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.42rem 0.8rem;
+      border-radius: 8px;
+      transition: 0.15s ease;
+    }
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--white);
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #172554 100%);
+      color: var(--white);
+      padding: 3rem 1.25rem 2.6rem;
+      border-bottom: 1px solid #334155;
+    }
+    .hero-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    @media (max-width: 960px) {
+      .hero-inner { grid-template-columns: 1fr; }
+    }
+    .hero-kicker {
+      color: #60a5fa;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.3vw, 2.75rem);
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+      font-weight: 800;
+    }
+    .hero p {
+      color: #cbd5e1;
+      font-size: 1.02rem;
+      max-width: 680px;
+      margin-bottom: 1.25rem;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.35rem;
+    }
+    .pill {
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.62rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--blue); color: var(--white); }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .meta-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #334155;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      font-size: 0.9rem;
+    }
+    .meta-card h3 {
+      color: #93c5fd;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.75rem;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.45rem 0.9rem;
+    }
+    .meta-k { color: #94a3b8; font-weight: 600; }
+    .meta-v { color: #f8fafc; font-weight: 500; }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem;
+    }
+    section { margin-bottom: 3rem; scroll-margin-top: 76px; }
+    .sec-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 2px solid var(--slate-200);
+      padding-bottom: 0.65rem;
+    }
+    .sec-header h2 {
+      color: var(--navy);
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+    .sec-header p {
+      color: var(--slate-500);
+      font-size: 0.95rem;
+    }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-hdr {
+      padding: 0.75rem 1rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .card-body { padding: 1rem; }
+
+    .hdr-blue { background: var(--blue); }
+    .hdr-teal { background: var(--teal); }
+    .hdr-amber { background: var(--amber); }
+    .hdr-purple { background: var(--purple); }
+    .hdr-navy { background: var(--navy); }
+
+    .tag {
+      display: inline-block;
+      padding: 0.16rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
+    .tag-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #99f6e4; }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid #ddd6fe; }
+    .tag-red { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+
+    /* Simulator Controls */
+    .sim-toolbar {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    label { font-size: 0.84rem; font-weight: 700; color: var(--navy); }
+    select, input {
+      padding: 0.44rem 0.68rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--white);
+      color: var(--navy);
+    }
+    .btn-sm {
+      padding: 0.42rem 0.75rem;
+      font-size: 0.82rem;
+      border-radius: 7px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-blue { background: var(--blue); color: var(--white); }
+    .btn-blue:hover { background: #1e40af; }
+    .btn-teal { background: var(--teal); color: var(--white); }
+    .btn-teal:hover { background: #115e59; }
+    .btn-amber { background: var(--amber); color: var(--white); }
+    .btn-amber:hover { background: #92400e; }
+    .btn-purple { background: var(--purple); color: var(--white); }
+    .btn-purple:hover { background: #5b21b6; }
+    .btn-ghost {
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border-color: #cbd5e1;
+    }
+    .btn-ghost:hover { background: var(--slate-200); }
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: #fecaca;
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .status-banner {
+      padding: 0.72rem 1rem;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1.15rem;
+      display: none;
+    }
+    .status-banner.show { display: block; }
+    .status-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .status-err { background: var(--red-soft); color: #991b1b; border: 1px solid #fecaca; }
+
+    .item-row {
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 0.6rem;
+      background: #fcfdff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .item-row:last-child { margin-bottom: 0; }
+    .item-title { font-weight: 700; color: var(--navy); font-size: 0.92rem; }
+    .item-sub { font-size: 0.81rem; color: var(--slate-500); margin-top: 0.15rem; }
+
+    .scroll-box {
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+    .log-entry {
+      font-size: 0.82rem;
+      padding: 0.52rem 0.68rem;
+      border-left: 3px solid var(--purple);
+      background: var(--slate-100);
+      border-radius: 0 7px 7px 0;
+      margin-bottom: 0.45rem;
+    }
+    .log-entry.urgent {
+      border-left-color: var(--red);
+      background: var(--red-soft);
+    }
+    .trace-entry {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.77rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin-bottom: 0.38rem;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+    .tab-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--slate-200);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Code Viewer */
+    pre.code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    /* UML Diagram Cards */
+    .diagram-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      box-shadow: var(--shadow);
+    }
+    .diagram-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--slate-200);
+      cursor: zoom-in;
+      display: block;
+    }
+    .diagram-cap {
+      margin-top: 0.65rem;
+      font-size: 0.88rem;
+      color: var(--slate-700);
+      font-weight: 600;
+    }
+
+    /* Lightbox Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal.open { display: flex; }
+    .modal-inner {
+      max-width: 96vw;
+      max-height: 92vh;
+      text-align: center;
+    }
+    .modal-inner img {
+      max-width: 100%;
+      max-height: 84vh;
+      border-radius: 10px;
+      background: var(--white);
+    }
+    .modal-close {
+      margin-top: 0.75rem;
+      padding: 0.45rem 1rem;
+      background: var(--white);
+      color: var(--navy);
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    th {
+      background: var(--navy);
+      color: var(--white);
+      text-align: left;
+      padding: 0.78rem 0.95rem;
+      font-size: 0.86rem;
+    }
+    td {
+      padding: 0.75rem 0.95rem;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    footer {
+      background: var(--navy);
+      color: #94a3b8;
+      text-align: center;
+      padding: 1.6rem 1.25rem;
+      font-size: 0.88rem;
+      border-top: 2px solid var(--blue);
+    }
+    footer strong { color: var(--white); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-badge">GoF ARCHITECTURE</span>
+      <span>Smart Campus Management System</span>
+    </a>
+    <div class="nav-links">
+      <a href="#simulator">Live Simulator</a>
+      <a href="#patterns">GoF Patterns & Code</a>
+      <a href="#diagrams">UML Diagrams</a>
+      <a href="#deliverables">Deliverables & Team</a>
+    </div>
+  </div>
+</nav>
+
+<header id="top" class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-kicker">Sir Syed CASE Institute of Technology, Islamabad · Fall 2026</div>
+      <h1>Smart Campus Management System</h1>
+      <p>
+        A cohesive Java 17 object-oriented architecture uniting <strong>Course Registration</strong>,
+        <strong>Multi-Channel Notifications</strong>, <strong>Role-Enforced Room Booking</strong>, and
+        <strong>Live Analytics</strong> using four Gang of Four (GoF) design patterns.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Facade (Structural)</span>
+        <span class="pill">Factory Method (Creational)</span>
+        <span class="pill">Observer (Behavioral)</span>
+        <span class="pill">Strategy (Behavioral)</span>
+        <span class="pill">25 / 25 Java Tests Passing</span>
+      </div>
+      <div class="cta-row">
+        <a href="#simulator" class="btn btn-primary">Launch Interactive Simulator</a>
+        <a href="#diagrams" class="btn btn-outline">View UML Diagrams</a>
+        <a href="https://github.com/jamalsherazi07-commits/Design-Pattern-Project" target="_blank" rel="noopener" class="btn btn-outline">GitHub Repository</a>
+      </div>
+    </div>
+
+    <div class="meta-card">
+      <h3>Project & Group Details</h3>
+      <div class="meta-grid">
+        <span class="meta-k">Instructor:</span><span class="meta-v">Dr. Hameed Ullah Khan</span>
+        <span class="meta-k">Due Date / Marks:</span><span class="meta-v">11 Jan 2027 · Max Marks: 10</span>
+        <span class="meta-k">Member 1:</span><span class="meta-v">Jamal Akbar Khan (2430-0205)</span>
+        <span class="meta-k">Member 2:</span><span class="meta-v">Zulkifal Khan (2430-0071)</span>
+        <span class="meta-k">Tech Stack:</span><span class="meta-v">Java 17 (37 source/test files)</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ===================== INTERACTIVE SIMULATOR ===================== -->
+  <section id="simulator">
+    <div class="sec-header">
+      <div>
+        <h2>Interactive Architecture Simulator</h2>
+        <p>Test the exact Facade, Factory Method, Observer, and Strategy workflows live in your browser.</p>
+      </div>
+      <div class="control-group">
+        <button class="btn-sm btn-blue" onclick="runGuidedShowcase()">Run Automated Demo</button>
+        <button class="btn-sm btn-ghost" onclick="resetSimulator()">Reset State</button>
+      </div>
+    </div>
+
+    <div class="sim-toolbar">
+      <div class="control-group">
+        <label for="activeUserSelect">Active User:</label>
+        <select id="activeUserSelect" onchange="renderAll()">
+          <option value="STU-01">Ali Raza (STU-01 · STUDENT)</option>
+          <option value="STU-02">Sara Khan (STU-02 · STUDENT)</option>
+          <option value="STU-03">Hamza Tariq (STU-03 · STUDENT)</option>
+          <option value="STF-01">Dr. Hameed Ullah Khan (STF-01 · STAFF)</option>
+        </select>
+
+        <label for="userChannelSelect">Preferred Channel:</label>
+        <select id="userChannelSelect" onchange="changeUserChannel()">
+          <option value="EMAIL">EMAIL</option>
+          <option value="SMS">SMS</option>
+          <option value="APP_ALERT">APP_ALERT</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="overrideSelect">Global Strategy Override:</label>
+        <select id="overrideSelect" onchange="changeGlobalOverride()">
+          <option value="NONE">None (Use User Preference)</option>
+          <option value="EMAIL">Force EMAIL</option>
+          <option value="SMS">Force SMS</option>
+          <option value="APP_ALERT">Force APP_ALERT</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="simStatus" class="status-banner"></div>
+
+    <div class="grid-2" style="margin-bottom: 1.25rem;">
+      <!-- Module 1: Course Registration -->
+      <div class="card">
+        <div class="card-hdr hdr-blue">
+          <span>Module 1: Course Registration</span>
+          <span class="tag tag-blue">Facade + Observer Subject</span>
+        </div>
+        <div class="card-body">
+          <div id="courseList"></div>
+          <hr style="border:none; border-top:1px solid var(--slate-200); margin:0.9rem 0;">
+          <div class="item-title" style="margin-bottom:0.45rem;">Active Student Schedule & Grade Recording</div>
+          <div id="studentScheduleBox" style="font-size:0.86rem; color:var(--slate-700);"></div>
+        </div>
+      </div>
+
+      <!-- Module 3: Room Booking (Factory Method) -->
+      <div class="card">
+        <div class="card-hdr hdr-amber">
+          <span>Module 3: Room Booking System</span>
+          <span class="tag tag-amber">Factory Method + Observer Subject</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-2" style="gap:0.6rem; margin-bottom:0.75rem;">
+            <div>
+              <label for="roomSelect">Room</label>
+              <select id="roomSelect" style="width:100%; margin-top:0.2rem;">
+                <option value="CR-101">CR-101 [CLASSROOM, cap 40]</option>
+                <option value="LAB-204">LAB-204 [LAB, cap 30]</option>
+                <option value="SR-05">SR-05 [STUDY_ROOM, cap 6]</option>
+              </select>
+            </div>
+            <div>
+              <label for="slotSelect">Time Slot</label>
+              <select id="slotSelect" style="width:100%; margin-top:0.2rem;">
+                <option value="Wed 10:00-12:00|2">Wed 10:00-12:00 (2h)</option>
+                <option value="Thu 14:00-16:00|2">Thu 14:00-16:00 (2h)</option>
+                <option value="Fri 15:00-17:00|2">Fri 15:00-17:00 (2h)</option>
+                <option value="Fri 09:00-12:00|3">Fri 09:00-12:00 (3h - exceeds Study cap)</option>
+              </select>
+            </div>
+            <div>
+              <label for="purposeInput">Purpose</label>
+              <input id="purposeInput" type="text" value="Design Pattern Review" style="width:100%; margin-top:0.2rem;">
+            </div>
+            <div>
+              <label for="attendeesInput">Attendees</label>
+              <input id="attendeesInput" type="number" min="1" max="50" value="4" style="width:100%; margin-top:0.2rem;">
+            </div>
+          </div>
+          <button class="btn-sm btn-amber" onclick="handleBookRoom()">Book Room via Factory Method</button>
+          <div style="font-size:0.78rem; color:var(--slate-500); margin-top:0.45rem;">
+            Try booking <code>LAB-204</code> or <code>CR-101</code> as a Student to test <code>SecurityException</code>, or a 3h Study Room slot!
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--slate-200); margin:0.9rem 0;">
+          <div class="item-title" style="margin-bottom:0.45rem;">Active Room Bookings (Cancel triggers Urgent Escalation)</div>
+          <div id="bookingList" class="scroll-box" style="max-height:175px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Module 2: Notification System -->
+      <div class="card">
+        <div class="card-hdr hdr-purple">
+          <span>Module 2: Notification System</span>
+          <span class="tag tag-purple">Observer + Strategy</span>
+        </div>
+        <div class="card-body">
+          <div style="font-size:0.82rem; color:var(--slate-500); margin-bottom:0.65rem;">
+            Subscribed to <code>CampusEventPublisher</code>. Switches dynamically between <code>Email</code>, <code>SMS</code>, and <code>AppAlert</code> strategies.
+          </div>
+          <div id="notificationFeed" class="scroll-box"></div>
+        </div>
+      </div>
+
+      <!-- Module 4: Analytics Dashboard -->
+      <div class="card">
+        <div class="card-hdr hdr-teal">
+          <span>Module 4: Analytics Dashboard</span>
+          <span class="tag tag-teal">Observer + Strategy</span>
+        </div>
+        <div class="card-body">
+          <div class="tab-bar">
+            <button class="tab-btn active" id="ana-btn-pop" onclick="setAnalyticsStrategy('POP')">Course Popularity</button>
+            <button class="tab-btn" id="ana-btn-room" onclick="setAnalyticsStrategy('ROOM')">Room Usage</button>
+            <button class="tab-btn" id="ana-btn-perf" onclick="setAnalyticsStrategy('PERF')">Student Performance</button>
+          </div>
+          <div id="analyticsPanel"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pattern Execution Trace -->
+    <div class="card" style="margin-top:1.25rem;">
+      <div class="card-hdr hdr-navy">
+        <span>Live GoF Pattern Execution Trace</span>
+        <span style="font-size:0.78rem; color:#93c5fd;">Facade → Factory Method → Observer → Strategy</span>
+      </div>
+      <div class="card-body">
+        <div id="traceFeed" class="scroll-box" style="max-height:190px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PATTERN RATIONALE & CODE ===================== -->
+  <section id="patterns">
+    <div class="sec-header">
+      <div>
+        <h2>GoF Design Patterns & Code Snippets</h2>
+        <p>Four patterns spanning Creational, Structural, and Behavioral categories working together cohesively.</p>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" id="pat-btn-facade" onclick="showPatternTab('facade')">1. Facade (Structural)</button>
+      <button class="tab-btn" id="pat-btn-factory" onclick="showPatternTab('factory')">2. Factory Method (Creational)</button>
+      <button class="tab-btn" id="pat-btn-observer" onclick="showPatternTab('observer')">3. Observer (Behavioral)</button>
+      <button class="tab-btn" id="pat-btn-strategy" onclick="showPatternTab('strategy')">4. Strategy (Behavioral)</button>
+    </div>
+
+    <div id="patternDetailCard" class="card"></div>
+  </section>
+
+  <!-- ===================== UML DIAGRAMS ===================== -->
+  <section id="diagrams">
+    <div class="sec-header">
+      <div>
+        <h2>UML 2.5 Diagrams (Click Any Diagram to Zoom)</h2>
+        <p>All diagrams map 1-to-1 to the Java classes, stereotypes, and package boundaries.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="diagram-card">
+        <img src="docs/diagrams/01_integrated_class_diagram.png" alt="Integrated UML Class Diagram" onclick="openModal(this.src, this.alt)">
+        <div class="diagram-cap">Figure 1 — Integrated UML Class Diagram (Facade, Observer, Factory Method, Strategy)</div>
+      </div>
+      <div class="diagram-card">
+        <img src="docs/diagrams/02_course_registration_sequence.png" alt="Course Registration Sequence Diagram" onclick="openModal(this.src, this.alt)">
+        <div class="diagram-cap">Figure 2 — Sequence Diagram 1: Course Registration → Observer Broadcast → Notification & Analytics</div>
+      </div>
+      <div class="diagram-card">
+        <img src="docs/diagrams/03_room_booking_sequence.png" alt="Room Booking Sequence Diagram" onclick="openModal(this.src, this.alt)">
+        <div class="diagram-cap">Figure 3 — Sequence Diagram 2: Room Booking (Factory Method), Role Validation & Urgent Escalation</div>
+      </div>
+      <div class="diagram-card">
+        <img src="docs/diagrams/04_architecture_and_team_ownership.png" alt="Architecture & Team Ownership Diagram" onclick="openModal(this.src, this.alt)">
+        <div class="diagram-cap">Figure 4 — Layered Architecture, Package Boundaries & Two-Member Ownership Split</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DELIVERABLES & TEAM ===================== -->
+  <section id="deliverables">
+    <div class="sec-header">
+      <div>
+        <h2>Project Deliverables & Team Collaboration</h2>
+        <p>Downloadable report, presentation deck, and clear two-member coordination summary.</p>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:1.4rem;">
+      <div class="card">
+        <div class="card-hdr hdr-blue">Word Design Report (.docx)</div>
+        <div class="card-body">
+          <p style="font-size:0.9rem; margin-bottom:0.85rem;">Complete submission report with cover page, pattern justifications, UML figures, code snippets, and rubric alignment.</p>
+          <a class="btn-sm btn-blue" style="text-decoration:none; display:inline-block;" href="docs/SmartCampus_Design_Report.docx" download>Download .docx Report</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr hdr-purple">Presentation Deck (.pptx)</div>
+        <div class="card-body">
+          <p style="font-size:0.9rem; margin-bottom:0.85rem;">12-slide widescreen presentation explaining pattern selection rationale, cohesive integration, UML diagrams, and speaker notes.</p>
+          <a class="btn-sm btn-purple" style="text-decoration:none; display:inline-block;" href="docs/SmartCampus_Presentation.pptx" download>Download .pptx Slides</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr hdr-teal">Markdown Report & Source</div>
+        <div class="card-body">
+          <p style="font-size:0.9rem; margin-bottom:0.85rem;">Full Markdown report plus 37 Java 17 files verified with <code>javac -Xlint:all</code> and 25/25 passing automated assertions.</p>
+          <a class="btn-sm btn-teal" style="text-decoration:none; display:inline-block;" href="docs/DESIGN_REPORT.md" target="_blank">Open DESIGN_REPORT.md</a>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Team Member</th>
+          <th>Roll / Reg. No.</th>
+          <th>Assigned Patterns & Modules</th>
+          <th>Coordination Protocol</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Jamal Akbar Khan</strong></td>
+          <td><code>2430-0205</code></td>
+          <td><strong>Facade</strong> (Integration Gateway) + <strong>Factory Method</strong> (Module 3: Room Booking) + Module 1 (Course Registration) + <code>model.*</code> &amp; <code>Main</code></td>
+          <td rowspan="2">
+            1. <strong>Contract-First Freeze:</strong> Jointly defined <code>model.*</code> and <code>CampusEventListener</code> interfaces.<br>
+            2. <strong>Parallel Feature Branches:</strong> Isolated testing using stub observers &amp; synthetic events.<br>
+            3. <strong>Cross-Pattern PR Review:</strong> Verified Factory role checks &amp; Strategy decoupling.<br>
+            4. <strong>Facade Integration &amp; UML Audit:</strong> 25/25 automated tests + 1-to-1 UML verification.
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Zulkifal Khan</strong></td>
+          <td><code>2430-0071</code></td>
+          <td><strong>Observer</strong> (<code>CampusEventPublisher</code> Event Bus) + <strong>Strategy</strong> (Module 2: Notifications &amp; Module 4: Analytics) + <code>SmartCampusTestSuite</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <strong>Smart Campus Management System</strong> · Sir Syed CASE Institute of Technology, Islamabad (Fall 2026) ·
+  Instructor: <strong>Dr. Hameed Ullah Khan</strong> · Jamal Akbar Khan (2430-0205) &amp; Zulkifal Khan (2430-0071)
+</footer>
+
+<!-- Lightbox Modal -->
+<div id="imgModal" class="modal" onclick="closeModal()">
+  <div class="modal-inner" onclick="event.stopPropagation()">
+    <img id="modalImg" src="" alt="">
+    <div id="modalCaption" style="color:#e2e8f0; margin-top:0.5rem; font-weight:600;"></div>
+    <button class="modal-close" onclick="closeModal()">Close Preview</button>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // IN-BROWSER SIMULATION MIRRORING OUR JAVA 17 GoF ARCHITECTURE 1-TO-1
+  // =========================================================================
+  const INITIAL_USERS = {
+    "STU-01": { id: "STU-01", name: "Ali Raza", email: "ali.raza@case.edu.pk", phone: "+92-301-1112233", role: "STUDENT", channel: "EMAIL" },
+    "STU-02": { id: "STU-02", name: "Sara Khan", email: "sara.khan@case.edu.pk", phone: "+92-321-4445566", role: "STUDENT", channel: "APP_ALERT" },
+    "STU-03": { id: "STU-03", name: "Hamza Tariq", email: "hamza.tariq@case.edu.pk", phone: "+92-333-7778899", role: "STUDENT", channel: "SMS" },
+    "STF-01": { id: "STF-01", name: "Dr. Hameed Ullah Khan", email: "hameed@case.edu.pk", phone: "+92-300-9990001", role: "STAFF", channel: "EMAIL" }
+  };
+
+  const INITIAL_COURSES = [
+    { code: "SE-301", title: "Software Design & Architecture", day: "Mon", start: 9, end: 11, room: "CR-101", cap: 2, enrolled: [], grades: {} },
+    { code: "CS-205", title: "Data Structures & Algorithms", day: "Tue", start: 11, end: 13, room: "CR-101", cap: 30, enrolled: [], grades: {} },
+    { code: "AI-401", title: "Machine Learning Lab", day: "Mon", start: 9, end: 11, room: "LAB-204", cap: 20, enrolled: [], grades: {} }
+  ];
+
+  const INITIAL_ROOMS = {
+    "CR-101": { id: "CR-101", type: "CLASSROOM", cap: 40, equipment: "Smart Board & Projector" },
+    "LAB-204": { id: "LAB-204", type: "LAB", cap: 30, equipment: "30 Linux Workstations" },
+    "SR-05": { id: "SR-05", type: "STUDY_ROOM", cap: 6, equipment: "Whiteboard & Wi-Fi" }
+  };
+
+  let state = {};
+  let activeAnalyticsTab = "POP";
+
+  function initState() {
+    state = {
+      users: JSON.parse(JSON.stringify(INITIAL_USERS)),
+      courses: JSON.parse(JSON.stringify(INITIAL_COURSES)),
+      rooms: JSON.parse(JSON.stringify(INITIAL_ROOMS)),
+      bookings: [],
+      bookingSeq: 100,
+      notifications: [],
+      trace: [],
+      overrideChannel: "NONE",
+      analytics: {
+        eventsProcessed: 0,
+        courses: {},
+        rooms: {},
+        studentGrades: {}
+      }
+    };
+    state.courses.forEach(c => {
+      state.analytics.courses[c.code] = { code: c.code, title: c.title, cap: c.cap, active: 0, totalReg: 0, drops: 0, grades: [] };
+    });
+    Object.values(state.rooms).forEach(r => {
+      state.analytics.rooms[r.id] = { id: r.id, type: r.type, active: 0, total: 0, cancelled: 0, slots: [] };
+    });
+  }
+
+  function addTrace(step) {
+    state.trace.unshift(step);
+  }
+
+  function showBanner(msg, ok = true) {
+    const el = document.getElementById("simStatus");
+    el.textContent = msg;
+    el.className = "status-banner show " + (ok ? "status-ok" : "status-err");
+  }
+
+  // Observer Subject publish()
+  function publishCampusEvent(type, actor, targetId, message, urgent, meta) {
+    addTrace(`[OBSERVER] CampusEventPublisher.publish(${type}, target=${targetId}, urgent=${urgent})`);
+    // Listener 1: NotificationService (Strategy Context)
+    onNotificationEvent({ type, actor, targetId, message, urgent, meta });
+    // Listener 2: AnalyticsDashboard (Strategy Context)
+    onAnalyticsEvent({ type, actor, targetId, message, urgent, meta });
+  }
+
+  // Strategy: NotificationService.onCampusEvent
+  function onNotificationEvent(evt) {
+    const user = evt.actor;
+    const channel = state.overrideChannel !== "NONE" ? state.overrideChannel : user.channel;
+    const sendWithChannel = (ch, isUrgent) => {
+      let dest = ch === "EMAIL" ? user.email : (ch === "SMS" ? user.phone : `app-push://${user.id}`);
+      let body = ch === "SMS" && evt.message.length > 140 ? evt.message.slice(0, 137) + "..." : evt.message;
+      state.notifications.unshift({ channel: ch, name: user.name, dest, type: evt.type, body, urgent: isUrgent });
+      addTrace(`[STRATEGY] ${ch}NotificationStrategy.send() -> ${user.name} (${dest})`);
+    };
+    sendWithChannel(channel, evt.urgent);
+    if (evt.urgent && state.overrideChannel === "NONE" && channel !== "APP_ALERT") {
+      sendWithChannel("APP_ALERT", true);
+    }
+  }
+
+  // Observer: AnalyticsDashboard.onCampusEvent
+  function onAnalyticsEvent(evt) {
+    state.analytics.eventsProcessed++;
+    const m = evt.meta;
+    if (evt.type === "COURSE_REGISTERED") {
+      const c = state.analytics.courses[m.code];
+      c.active++;
+      c.totalReg++;
+    } else if (evt.type === "COURSE_DROPPED") {
+      const c = state.analytics.courses[m.code];
+      c.active = Math.max(0, c.active - 1);
+      c.drops++;
+    } else if (evt.type === "GRADE_RECORDED") {
+      state.analytics.courses[m.code].grades.push(m.gpa);
+      if (!state.analytics.studentGrades[m.studentId]) state.analytics.studentGrades[m.studentId] = [];
+      state.analytics.studentGrades[m.studentId].push(m.gpa);
+    } else if (evt.type === "ROOM_BOOKED") {
+      const r = state.analytics.rooms[m.roomId];
+      r.active++;
+      r.total++;
+      r.slots.push(m.slot);
+    } else if (evt.type === "BOOKING_CANCELLED") {
+      const r = state.analytics.rooms[m.roomId];
+      r.active = Math.max(0, r.active - 1);
+      r.cancelled++;
+      const idx = r.slots.indexOf(m.slot);
+      if (idx !== -1) r.slots.splice(idx, 1);
+    }
+    addTrace(`[OBSERVER] AnalyticsDashboard.onCampusEvent(${evt.type}) -> live snapshot updated`);
+  }
+
+  function slotsOverlap(d1, s1, e1, d2, s2, e2) {
+    return d1 === d2 && s1 < e2 && s2 < e1;
+  }
+
+  // Facade -> Module 1 actions
+  function handleRegisterCourse(code) {
+    const user = state.users[document.getElementById("activeUserSelect").value];
+    addTrace(`[FACADE] SmartCampusFacade.registerForCourse("${user.id}", "${code}")`);
+    try {
+      if (user.role !== "STUDENT") throw new Error("SecurityException: Only students can register for courses.");
+      const target = state.courses.find(c => c.code === code);
+      if (target.enrolled.includes(user.id)) throw new Error(`${user.name} is already enrolled in ${code}.`);
+      if (target.enrolled.length >= target.cap) throw new Error(`Course ${code} is at full capacity (${target.cap}/${target.cap}).`);
+      for (const c of state.courses) {
+        if (c.enrolled.includes(user.id) && slotsOverlap(c.day, c.start, c.end, target.day, target.start, target.end)) {
+          throw new Error(`Schedule clash between ${code} (${target.day} ${target.start}:00-${target.end}:00) and ${c.code} (${c.day} ${c.start}:00-${c.end}:00).`);
+        }
+      }
+      target.enrolled.push(user.id);
+      publishCampusEvent("COURSE_REGISTERED", user, code, `${user.name} registered for ${code} (${target.title})`, false, { code });
+      showBanner(`Registered ${user.name} in ${code}.`, true);
+    } catch (err) {
+      addTrace(`[GUARD BLOCKED] ${err.message}`);
+      showBanner(err.message, false);
+    }
+    renderAll();
+  }
+
+  function handleDropCourse(code) {
+    const user = state.users[document.getElementById("activeUserSelect").value];
+    addTrace(`[FACADE] SmartCampusFacade.dropCourse("${user.id}", "${code}")`);
+    try {
+      if (user.role !== "STUDENT") throw new Error("Only students can drop courses.");
+      const target = state.courses.find(c => c.code === code);
+      const idx = target.enrolled.indexOf(user.id);
+      if (idx === -1) throw new Error(`${user.name} is not enrolled in ${code}.`);
+      target.enrolled.splice(idx, 1);
+      publishCampusEvent("COURSE_DROPPED", user, code, `${user.name} dropped ${code} (${target.title})`, false, { code });
+      showBanner(`${user.name} dropped ${code}.`, true);
+    } catch (err) {
+      showBanner(err.message, false);
+    }
+    renderAll();
+  }
+
+  function handleRecordGrade(studentId, code, explicitGpa) {
+    const staff = state.users["STF-01"];
+    const student = state.users[studentId];
+    const sel = document.getElementById(`gpa-${studentId}-${code}`);
+    const gpa = explicitGpa !== undefined ? explicitGpa : (sel ? parseFloat(sel.value) : 3.75);
+    addTrace(`[FACADE] SmartCampusFacade.recordStudentGrade("STF-01", "${studentId}", "${code}", ${gpa})`);
+    const course = state.courses.find(c => c.code === code);
+    course.grades[studentId] = gpa;
+    publishCampusEvent("GRADE_RECORDED", student, code, `Grade ${gpa.toFixed(2)} recorded for ${student.name} in ${code}`, false, { code, studentId, gpa });
+    showBanner(`Recorded GPA ${gpa.toFixed(2)} for ${student.name} in ${code}.`, true);
+    renderAll();
+  }
+
+  // Facade -> Module 3 Factory Method
+  function handleBookRoom() {
+    const user = state.users[document.getElementById("activeUserSelect").value];
+    const roomId = document.getElementById("roomSelect").value;
+    const [slotStr, durStr] = document.getElementById("slotSelect").value.split("|");
+    const duration = parseInt(durStr, 10);
+    const purpose = document.getElementById("purposeInput").value.trim() || "Academic Session";
+    const attendees = parseInt(document.getElementById("attendeesInput").value, 10) || 1;
+    const room = state.rooms[roomId];
+
+    addTrace(`[FACADE] SmartCampusFacade.bookRoom("${user.id}", "${roomId}", "${slotStr}", ${attendees})`);
+    try {
+      // Overlap check
+      const [day, hrs] = slotStr.split(" ");
+      const [sh, eh] = hrs.split("-").map(x => parseInt(x, 10));
+      for (const b of state.bookings) {
+        if (b.active && b.roomId === roomId && slotsOverlap(b.day, b.start, b.end, day, sh, eh)) {
+          throw new Error(`Room ${roomId} is already booked during ${b.slotStr}.`);
+        }
+      }
+      if (attendees <= 0 || attendees > room.cap) {
+        throw new Error(`Attendees (${attendees}) exceed capacity (${room.cap}) of ${roomId}.`);
+      }
+
+      // Factory Method dispatch
+      let creatorName = "";
+      let category = "";
+      let policy = "";
+      if (room.type === "CLASSROOM") {
+        creatorName = "ClassroomBookingCreator";
+        if (user.role !== "STAFF") throw new Error("SecurityException: Only staff members can book classrooms.");
+        category = "CLASSROOM_BOOKING";
+        policy = `Staff lecture policy: AV/Projector enabled, ${attendees} seats.`;
+      } else if (room.type === "LAB") {
+        creatorName = "LabBookingCreator";
+        if (user.role !== "STAFF") throw new Error("SecurityException: Only staff members can book laboratories.");
+        category = "LAB_BOOKING";
+        policy = `Lab safety policy: ${room.equipment}, assistant ${attendees >= 15 ? "assigned" : "not required"}.`;
+      } else {
+        creatorName = "StudyRoomBookingCreator";
+        if (duration > 2) throw new Error(`Study room reservations are limited to 2 hours (requested ${duration}h).`);
+        category = "STUDY_ROOM_RESERVATION";
+        policy = `Study zone policy: Quiet collaboration, max 2h window, group of ${attendees}.`;
+      }
+
+      addTrace(`[FACTORY METHOD] ${creatorName}.createBooking() -> ${category}`);
+      const bookingId = "BK-" + (++state.bookingSeq);
+      state.bookings.unshift({
+        bookingId, roomId, roomType: room.type, slotStr, day, start: sh, end: eh,
+        bookedById: user.id, bookedByName: user.name, purpose, attendees, category, policy, active: true
+      });
+      publishCampusEvent("ROOM_BOOKED", user, roomId, `${user.name} booked ${roomId} (${room.type}) at ${slotStr} [${bookingId}]`, false, { bookingId, roomId, roomType: room.type, slot: slotStr });
+      showBanner(`Created ${bookingId} (${category}) for ${roomId}.`, true);
+    } catch (err) {
+      addTrace(`[FACTORY METHOD BLOCKED] ${err.message}`);
+      showBanner(err.message, false);
+    }
+    renderAll();
+  }
+
+  function handleCancelBooking(bookingId) {
+    const b = state.bookings.find(x => x.bookingId === bookingId);
+    if (!b || !b.active) return;
+    const actor = state.users[b.bookedById];
+    addTrace(`[FACADE] SmartCampusFacade.cancelRoomBooking("${bookingId}", "${actor.id}")`);
+    b.active = false;
+    publishCampusEvent("BOOKING_CANCELLED", actor, b.roomId, `Booking ${bookingId} for ${b.roomId} (${b.slotStr}) was cancelled`, true, { bookingId, roomId: b.roomId, roomType: b.roomType, slot: b.slotStr });
+    showBanner(`Cancelled ${bookingId} (urgent dual-channel escalation triggered).`, true);
+    renderAll();
+  }
+
+  function changeUserChannel() {
+    const user = state.users[document.getElementById("activeUserSelect").value];
+    user.channel = document.getElementById("userChannelSelect").value;
+    addTrace(`[STRATEGY] ${user.name} switched preferred channel -> ${user.channel}`);
+    showBanner(`${user.name} notification preference updated to ${user.channel}.`, true);
+    renderAll();
+  }
+
+  function changeGlobalOverride() {
+    state.overrideChannel = document.getElementById("overrideSelect").value;
+    addTrace(`[STRATEGY] Global notification override -> ${state.overrideChannel}`);
+    renderAll();
+  }
+
+  function setAnalyticsStrategy(tab) {
+    activeAnalyticsTab = tab;
+    ["pop", "room", "perf"].forEach(t => {
+      document.getElementById("ana-btn-" + t).classList.toggle("active", t.toUpperCase() === tab);
+    });
+    const map = { POP: "CoursePopularityStrategy", ROOM: "RoomUsageStrategy", PERF: "StudentPerformanceStrategy" };
+    addTrace(`[STRATEGY] AnalyticsDashboard.setReportStrategy(new ${map[tab]}())`);
+    renderAnalytics();
+    renderTrace();
+  }
+
+  function renderAll() {
+    const user = state.users[document.getElementById("activeUserSelect").value];
+    document.getElementById("userChannelSelect").value = user.channel;
+
+    // Render Courses
+    const courseHtml = state.courses.map(c => {
+      const enrolled = c.enrolled.includes(user.id);
+      const pct = Math.round((c.enrolled.length / c.cap) * 100);
+      return `
+        <div class="item-row">
+          <div>
+            <div class="item-title">${c.code} — ${c.title}</div>
+            <div class="item-sub">${c.day} ${String(c.start).padStart(2,"0")}:00-${String(c.end).padStart(2,"0")}:00 · Room ${c.room} · ${c.enrolled.length}/${c.cap} seats (${pct}%)</div>
+          </div>
+          <div>
+            ${enrolled
+              ? `<button class="btn-sm btn-danger" onclick="handleDropCourse('${c.code}')">Drop</button>`
+              : `<button class="btn-sm btn-blue" onclick="handleRegisterCourse('${c.code}')">Register</button>`}
+          </div>
+        </div>
+      `;
+    }).join("");
+    document.getElementById("courseList").innerHTML = courseHtml;
+
+    // Render Schedule / Grade view
+    let schedHtml = "";
+    if (user.role === "STAFF") {
+      const allEnrollments = [];
+      state.courses.forEach(c => c.enrolled.forEach(sid => allEnrollments.push({ c, sid })));
+      if (allEnrollments.length === 0) {
+        schedHtml = "<span style='color:var(--slate-500)'>Switch to a student and register for courses first to record grades as Staff.</span>";
+      } else {
+        schedHtml = allEnrollments.map(({ c, sid }) => {
+          const st = state.users[sid];
+          const cur = c.grades[sid] !== undefined ? ` (Current: ${c.grades[sid].toFixed(2)})` : "";
+          return `
+            <div class="item-row">
+              <div>
+                <div class="item-title">${st.name} · ${c.code}${cur}</div>
+              </div>
+              <div class="control-group">
+                <select id="gpa-${sid}-${c.code}">
+                  <option value="4.0">4.00 (A)</option>
+                  <option value="3.85">3.85 (A-)</option>
+                  <option value="3.50">3.50 (B+)</option>
+                  <option value="3.00">3.00 (B)</option>
+                  <option value="1.80">1.80 (F)</option>
+                </select>
+                <button class="btn-sm btn-teal" onclick="handleRecordGrade('${sid}','${c.code}')">Record GPA</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+    } else {
+      const mine = state.courses.filter(c => c.enrolled.includes(user.id));
+      schedHtml = mine.length === 0
+        ? `<span style="color:var(--slate-500)">No active courses in ${user.name}'s schedule yet.</span>`
+        : mine.map(c => `<div style="margin-bottom:0.25rem;">• <strong>${c.code}</strong> (${c.day} ${c.start}:00-${c.end}:00, Room ${c.room})</div>`).join("");
+    }
+    document.getElementById("studentScheduleBox").innerHTML = schedHtml;
+
+    // Render Bookings
+    const activeBookings = state.bookings.filter(b => b.active);
+    document.getElementById("bookingList").innerHTML = activeBookings.length === 0
+      ? `<div style="color:var(--slate-500); font-size:0.84rem;">No active bookings yet.</div>`
+      : activeBookings.map(b => `
+          <div class="item-row">
+            <div>
+              <div class="item-title">${b.bookingId} · ${b.roomId} <span class="tag tag-amber">${b.category}</span></div>
+              <div class="item-sub">${b.slotStr} · By ${b.bookedByName} · ${b.policy}</div>
+            </div>
+            <button class="btn-sm btn-danger" onclick="handleCancelBooking('${b.bookingId}')">Cancel</button>
+          </div>
+        `).join("");
+
+    // Render Notifications
+    document.getElementById("notificationFeed").innerHTML = state.notifications.length === 0
+      ? `<div style="color:var(--slate-500); font-size:0.84rem;">Waiting for CampusEvent broadcasts...</div>`
+      : state.notifications.map(n => `
+          <div class="log-entry ${n.urgent ? "urgent" : ""}">
+            <strong>[${n.channel}${n.urgent ? " URGENT" : ""}]</strong> → ${n.name} (<code>${n.dest}</code>)<br>
+            <span>${n.body}</span>
+          </div>
+        `).join("");
+
+    renderAnalytics();
+    renderTrace();
+  }
+
+  function renderAnalytics() {
+    const el = document.getElementById("analyticsPanel");
+    if (activeAnalyticsTab === "POP") {
+      const list = Object.values(state.analytics.courses).sort((a, b) => (b.active - a.active) || ((b.active/b.cap) - (a.active/a.cap)));
+      el.innerHTML = list.map((c, idx) => {
+        const pct = ((c.active * 100) / c.cap).toFixed(1);
+        return `
+          <div style="margin-bottom:0.65rem;">
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+              <strong>${idx === 0 && c.active > 0 ? "★ " : ""}${c.code} — ${c.title}</strong>
+              <span>${c.active}/${c.cap} (${pct}%) · ${c.drops} drops</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join("") + `<div style="font-size:0.8rem; color:var(--slate-500); margin-top:0.5rem;">Events processed: <strong>${state.analytics.eventsProcessed}</strong></div>`;
+    } else if (activeAnalyticsTab === "ROOM") {
+      const rooms = Object.values(state.analytics.rooms);
+      const used = rooms.filter(r => r.total > 0).length;
+      const util = ((used * 100) / rooms.length).toFixed(1);
+      el.innerHTML = rooms.map(r => `
+        <div class="item-row">
+          <div>
+            <div class="item-title">${r.id} [${r.type}]</div>
+            <div class="item-sub">${r.active} active · ${r.total} total · ${r.cancelled} cancelled · slots: ${r.slots.length ? r.slots.join(", ") : "none"}</div>
+          </div>
+        </div>
+      `).join("") + `<div style="font-size:0.84rem; margin-top:0.6rem; font-weight:700; color:var(--teal);">Facility Utilization: ${used}/${rooms.length} rooms booked (${util}%)</div>`;
+    } else {
+      const sg = state.analytics.studentGrades;
+      const keys = Object.keys(sg);
+      if (keys.length === 0) {
+        el.innerHTML = `<div style="color:var(--slate-500); font-size:0.86rem;">No grades recorded yet. Switch Active User to <strong>Staff</strong> to record student GPAs.</div>`;
+        return;
+      }
+      let sum = 0, cnt = 0, pass = 0, topName = "", topAvg = -1;
+      const rows = keys.map(sid => {
+        const arr = sg[sid];
+        const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+        arr.forEach(g => { sum += g; cnt++; if (g >= 2.0) pass++; });
+        if (avg > topAvg) { topAvg = avg; topName = state.users[sid].name; }
+        return `<div class="item-row"><div class="item-title">${state.users[sid].name} (${sid})</div><div>${arr.length} graded · Avg GPA: <strong>${avg.toFixed(2)}</strong></div></div>`;
+      }).join("");
+      el.innerHTML = rows + `<div style="font-size:0.85rem; margin-top:0.6rem; font-weight:700; color:var(--teal);">Overall GPA: ${(sum/cnt).toFixed(2)} · Pass Rate: ${((pass*100)/cnt).toFixed(1)}% · Top: ${topName} (${topAvg.toFixed(2)})</div>`;
+    }
+  }
+
+  function renderTrace() {
+    document.getElementById("traceFeed").innerHTML = state.trace.length === 0
+      ? `<div style="color:#64748b; font-size:0.82rem;">Perform any action above or click "Run Automated Demo" to trace live GoF pattern calls...</div>`
+      : state.trace.map(t => `<div class="trace-entry">${t}</div>`).join("");
+  }
+
+  function resetSimulator() {
+    initState();
+    document.getElementById("overrideSelect").value = "NONE";
+    document.getElementById("activeUserSelect").value = "STU-01";
+    document.getElementById("simStatus").className = "status-banner";
+    renderAll();
+  }
+
+  function runGuidedShowcase() {
+    resetSimulator();
+    // Scripted demo matching Main.java
+    document.getElementById("activeUserSelect").value = "STU-01";
+    handleRegisterCourse("SE-301");
+    document.getElementById("activeUserSelect").value = "STU-02";
+    handleRegisterCourse("SE-301");
+    document.getElementById("activeUserSelect").value = "STU-01";
+    handleRegisterCourse("CS-205");
+    handleDropCourse("CS-205");
+    document.getElementById("activeUserSelect").value = "STF-01";
+    renderAll();
+    handleRecordGrade("STU-01", "SE-301", 3.85);
+    handleRecordGrade("STU-02", "SE-301", 3.60);
+    document.getElementById("roomSelect").value = "LAB-204";
+    document.getElementById("attendeesInput").value = "24";
+    handleBookRoom();
+    document.getElementById("activeUserSelect").value = "STU-02";
+    document.getElementById("roomSelect").value = "SR-05";
+    document.getElementById("slotSelect").value = "Fri 15:00-17:00|2";
+    document.getElementById("attendeesInput").value = "3";
+    handleBookRoom();
+    showBanner("Automated Demo executed: SE-301 filled (2/2), CS-205 dropped, Lab & Study Room booked, Notifications & Analytics updated!", true);
+  }
+
+  // =========================================================================
+  // PATTERN TABS & CODE SNIPPETS
+  // =========================================================================
+  const PATTERN_INFO = {
+    facade: {
+      hdr: "hdr-blue",
+      title: "Pattern 1: Facade (Structural) — Unified Gateway & Module 1",
+      intent: "Provide a unified interface to a set of interfaces in a subsystem. Facade defines a higher-level interface that makes the subsystem easier to use.",
+      mapping: "Facade = SmartCampusFacade | Subsystems = CourseRegistrationService, RoomBookingService, NotificationService, AnalyticsDashboard, CampusEventPublisher.",
+      why: "Hides five subsystem constructors and guarantees Observer listeners are always wired once at startup without forcing UI/CLI clients to manage wiring.",
+      code: `public class SmartCampusFacade {
+    private final CampusEventPublisher eventPublisher;
+    private final CourseRegistrationService registrationService;
+    private final RoomBookingService roomBookingService;
+    private final NotificationService notificationService;
+    private final AnalyticsDashboard analyticsDashboard;
+
+    public SmartCampusFacade() {
+        this.eventPublisher = new CampusEventPublisher();
+        this.registrationService = new CourseRegistrationService(eventPublisher);
+        this.roomBookingService = new RoomBookingService(eventPublisher);
+        this.notificationService = new NotificationService();
+        this.analyticsDashboard = new AnalyticsDashboard();
+
+        // Cohesive Observer wiring done once in Facade
+        this.eventPublisher.subscribe(notificationService);
+        this.eventPublisher.subscribe(analyticsDashboard);
+    }
+}`
+    },
+    factory: {
+      hdr: "hdr-amber",
+      title: "Pattern 2: Factory Method (Creational) — Module 3: Room Booking System",
+      intent: "Define an interface for creating an object, but let subclasses decide which class to instantiate.",
+      mapping: "Creator = RoomBookingCreator | ConcreteCreators = ClassroomBookingCreator, LabBookingCreator, StudyRoomBookingCreator | Product = RoomBooking.",
+      why: "Separates Staff-only classroom/lab authorization and Student 2-hour study room rules into clean subclasses, adhering to the Open/Closed Principle.",
+      code: `public abstract class RoomBookingCreator {
+    public final RoomBooking createValidatedBooking(
+            String id, User req, Room room, TimeSlot slot, String purpose, int n) {
+        if (n > room.getCapacity()) {
+            throw new IllegalArgumentException("Capacity exceeded for " + room.getRoomId());
+        }
+        validateSpecificRules(req, room, slot, n);
+        return createBooking(id, req, room, slot, purpose, n); // Factory Method
+    }
+    protected abstract void validateSpecificRules(User req, Room room, TimeSlot slot, int n);
+    protected abstract RoomBooking createBooking(String id, User req, Room room, TimeSlot slot, String p, int n);
+}`
+    },
+    observer: {
+      hdr: "hdr-teal",
+      title: "Pattern 3: Observer (Behavioral) — Cross-Module Event Bus",
+      intent: "Define a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically.",
+      mapping: "Subject = CampusEventPublisher | Observer = CampusEventListener | ConcreteObservers = NotificationService, AnalyticsDashboard.",
+      why: "Completely decouples Course Registration and Room Booking from Notifications and Analytics; adding new subscribers requires zero changes to producers.",
+      code: `public interface CampusEventListener {
+    void onCampusEvent(CampusEvent event);
+}
+
+public class CampusEventPublisher {
+    private final List<CampusEventListener> listeners = new CopyOnWriteArrayList<>();
+
+    public void subscribe(CampusEventListener listener) {
+        if (listener != null && !listeners.contains(listener)) {
+            listeners.add(listener);
+        }
+    }
+
+    public void publish(CampusEvent event) {
+        for (CampusEventListener listener : listeners) {
+            listener.onCampusEvent(event);
+        }
+    }
+}`
+    },
+    strategy: {
+      hdr: "hdr-purple",
+      title: "Pattern 4: Strategy (Behavioral) — Modules 2 & 4 (Notifications & Analytics)",
+      intent: "Define a family of algorithms, encapsulate each one, and make them interchangeable at runtime.",
+      mapping: "Contexts = NotificationService & AnalyticsDashboard | Strategies = NotificationStrategy (Email/SMS/App) & AnalyticsReportStrategy (Popularity/RoomUsage/Performance).",
+      why: "Prevents subclass explosion across delivery channels and analytics KPIs while letting a single AnalyticsDashboard Observer maintain one live snapshot.",
+      code: `// Module 2: NotificationService delegates delivery to active NotificationStrategy
+public NotificationMessage dispatch(User recipient, String subject, String body, boolean urgent) {
+    NotificationStrategy active = overrideStrategy != null
+            ? overrideStrategy
+            : strategies.get(recipient.getPreferredChannel());
+    return active.send(recipient, subject, body, urgent);
+}
+
+// Module 4: AnalyticsDashboard swaps report Strategy over live AnalyticsSnapshot
+public AnalyticsReport generateReport(AnalyticsReportStrategy strategy) {
+    setReportStrategy(strategy);
+    return currentStrategy.generateReport(snapshot);
+}`
+    }
+  };
+
+  function showPatternTab(key) {
+    ["facade", "factory", "observer", "strategy"].forEach(k => {
+      document.getElementById("pat-btn-" + k).classList.toggle("active", k === key);
+    });
+    const p = PATTERN_INFO[key];
+    document.getElementById("patternDetailCard").innerHTML = `
+      <div class="card-hdr ${p.hdr}"><span>${p.title}</span></div>
+      <div class="card-body grid-2">
+        <div>
+          <p style="margin-bottom:0.65rem;"><strong>GoF Intent:</strong> ${p.intent}</p>
+          <p style="margin-bottom:0.65rem;"><strong>Participants:</strong> ${p.mapping}</p>
+          <p><strong>Justification:</strong> ${p.why}</p>
+        </div>
+        <pre class="code-block"><code>${p.code.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>
+      </div>
+    `;
+  }
+
+  // Lightbox
+  function openModal(src, alt) {
+    document.getElementById("modalImg").src = src;
+    document.getElementById("modalCaption").textContent = alt;
+    document.getElementById("imgModal").classList.add("open");
+  }
+  function closeModal() {
+    document.getElementById("imgModal").classList.remove("open");
+  }
+
+  // Boot
+  initState();
+  renderAll();
+  showPatternTab("facade");
+</script>
+</body>
+</html>
